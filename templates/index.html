@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Media Content Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Platform accent borders */
+    .card-facebook  { border-top: 3px solid #1877F2; }
+    .card-instagram { border-top: 3px solid #E1306C; }
+    .card-twitter   { border-top: 3px solid #e5e7eb; }
+    .card-line      { border-top: 3px solid #06C755; }
+
+    /* Platform icon pills */
+    .pill-facebook  { background: #1877F2; }
+    .pill-instagram { background: linear-gradient(90deg,#E1306C,#FCAF45); }
+    .pill-twitter   { background: #111827; border: 1px solid #374151; }
+    .pill-line      { background: #06C755; }
+
+    /* Post content area */
+    .post-content {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #d1d5db;
+    }
+
+    /* Instagram hashtag block */
+    .ig-hashtags {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #374151;
+      color: #818cf8;
+      font-size: 0.82rem;
+      line-height: 1.9;
+      word-break: break-all;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Copy button feedback */
+    .copy-btn-copied { background: #166534 !important; color: #bbf7d0 !important; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #111827; }
+    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+
+    /* History badge */
+    .badge {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+
+  <!-- ── Header ── -->
+  <header class="text-center py-12 px-4">
+    <h1 class="text-4xl font-bold mb-3"
+        style="background:linear-gradient(135deg,#a78bfa,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+      Social Media Content Generator
+    </h1>
+    <p class="text-gray-400 text-lg max-w-xl mx-auto">
+      One click. Four platforms. Powered by Claude AI.
+    </p>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pb-20">
+
+    <!-- ── Input card ── -->
+    <section class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl">
+      <h2 class="text-lg font-semibold mb-5 text-gray-200">Tell us about your post</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <!-- Business Name -->
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1.5" for="business-name">
+            Business Name <span class="text-red-400">*</span>
+          </label>
+          <input
+            id="business-name"
+            type="text"
+            placeholder="e.g. Sunrise Café"
+            class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-gray-100 placeholder-gray-500 focus:ring-2 focus:ring-violet-500 focus:border-transparent focus:outline-none transition"
+          />
+        </div>
+
+        <!-- Post Type -->
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1.5" for="post-type">
+            Post Type <span class="text-red-400">*</span>
+          </label>
+          <select
+            id="post-type"
+            class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-gray-100 focus:ring-2 focus:ring-violet-500 focus:border-transparent focus:outline-none transition"
+          >
+            <option value="promotion">📣 Promotion</option>
+            <option value="tip">💡 Tip</option>
+            <option value="story">📖 Story</option>
+            <option value="holiday">🎉 Holiday</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-400 mb-1.5" for="description">
+          Topic / Brief Description <span class="text-red-400">*</span>
+        </label>
+        <textarea
+          id="description"
+          rows="3"
+          placeholder="e.g. 50% off all drinks this weekend only. Valid Friday–Sunday."
+          class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-gray-100 placeholder-gray-500 focus:ring-2 focus:ring-violet-500 focus:border-transparent focus:outline-none transition resize-none"
+        ></textarea>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-4 items-end">
+        <!-- Tone -->
+        <div class="flex-1">
+          <label class="block text-sm font-medium text-gray-400 mb-1.5" for="tone">Tone</label>
+          <select
+            id="tone"
+            class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-gray-100 focus:ring-2 focus:ring-violet-500 focus:border-transparent focus:outline-none transition"
+          >
+            <option value="professional">💼 Professional</option>
+            <option value="fun">🎈 Fun</option>
+            <option value="urgent">⚡ Urgent</option>
+            <option value="festive">🥳 Festive</option>
+          </select>
+        </div>
+
+        <!-- Generate button -->
+        <button
+          id="generate-btn"
+          onclick="generatePosts()"
+          class="flex items-center gap-2 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white font-semibold px-8 py-3 rounded-xl transition-all shadow-lg shadow-violet-900/30 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span id="btn-icon">✨</span>
+          <span id="btn-text">Generate Posts</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ── Error banner ── -->
+    <div id="error-banner" class="hidden mt-4 bg-red-950 border border-red-800 text-red-300 rounded-xl px-5 py-4 text-sm"></div>
+
+    <!-- ── Results section ── -->
+    <section id="results-section" class="hidden mt-8">
+      <h2 class="text-lg font-semibold mb-5 text-gray-200">Your Generated Posts</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Facebook card -->
+        <div class="card-facebook bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
+          <div class="px-5 py-4 border-b border-gray-800 flex items-center gap-3">
+            <span class="pill-facebook text-white text-xs font-bold px-2.5 py-1 rounded-full">f</span>
+            <span class="font-semibold text-gray-200">Facebook</span>
+            <span class="text-xs text-gray-500 ml-auto">~200 words</span>
+          </div>
+          <div class="px-5 py-4 flex-1">
+            <div id="content-facebook" class="post-content text-gray-500 italic">
+              Your Facebook post will appear here…
+            </div>
+          </div>
+          <div class="px-5 py-3 border-t border-gray-800">
+            <button id="copy-facebook" onclick="copyContent('facebook')"
+              class="copy-btn text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white px-4 py-1.5 rounded-lg transition-colors font-medium">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <!-- Instagram card -->
+        <div class="card-instagram bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
+          <div class="px-5 py-4 border-b border-gray-800 flex items-center gap-3">
+            <span class="pill-instagram text-white text-xs font-bold px-2.5 py-1 rounded-full">IG</span>
+            <span class="font-semibold text-gray-200">Instagram</span>
+            <span class="text-xs text-gray-500 ml-auto">Caption + 20 hashtags</span>
+          </div>
+          <div class="px-5 py-4 flex-1">
+            <div id="content-instagram" class="post-content text-gray-500 italic">
+              Your Instagram post will appear here…
+            </div>
+          </div>
+          <div class="px-5 py-3 border-t border-gray-800">
+            <button id="copy-instagram" onclick="copyContent('instagram')"
+              class="copy-btn text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white px-4 py-1.5 rounded-lg transition-colors font-medium">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <!-- Twitter/X card -->
+        <div class="card-twitter bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
+          <div class="px-5 py-4 border-b border-gray-800 flex items-center gap-3">
+            <span class="pill-twitter text-white text-xs font-bold px-2.5 py-1 rounded-full">𝕏</span>
+            <span class="font-semibold text-gray-200">Twitter / X</span>
+            <span id="twitter-char-badge" class="text-xs text-gray-500 ml-auto hidden">0 / 280</span>
+          </div>
+          <div class="px-5 py-4 flex-1">
+            <div id="content-twitter" class="post-content text-gray-500 italic">
+              Your tweet will appear here…
+            </div>
+          </div>
+          <div class="px-5 py-3 border-t border-gray-800">
+            <button id="copy-twitter" onclick="copyContent('twitter')"
+              class="copy-btn text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white px-4 py-1.5 rounded-lg transition-colors font-medium">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <!-- LINE card -->
+        <div class="card-line bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
+          <div class="px-5 py-4 border-b border-gray-800 flex items-center gap-3">
+            <span class="pill-line text-white text-xs font-bold px-2.5 py-1 rounded-full">LINE</span>
+            <span class="font-semibold text-gray-200">LINE</span>
+            <span class="text-xs text-gray-500 ml-auto">Casual · Thai-friendly</span>
+          </div>
+          <div class="px-5 py-4 flex-1">
+            <div id="content-line" class="post-content text-gray-500 italic">
+              Your LINE message will appear here…
+            </div>
+          </div>
+          <div class="px-5 py-3 border-t border-gray-800">
+            <button id="copy-line" onclick="copyContent('line')"
+              class="copy-btn text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white px-4 py-1.5 rounded-lg transition-colors font-medium">
+              Copy
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /grid -->
+    </section>
+
+    <!-- ── History section ── -->
+    <section id="history-section" class="hidden mt-10">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-gray-200">Recent Generations</h2>
+        <button onclick="clearHistory()"
+          class="text-xs text-gray-500 hover:text-red-400 transition-colors">
+          Clear all
+        </button>
+      </div>
+      <div id="history-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // ── State ─────────────────────────────────────────────────────────────────
+    const STORAGE_KEY = 'smcg_history';
+    let rawPlatforms = {};  // holds last generated text for copy
+
+    // ── Generate ──────────────────────────────────────────────────────────────
+    async function generatePosts() {
+      const business_name = document.getElementById('business-name').value.trim();
+      const post_type     = document.getElementById('post-type').value;
+      const description   = document.getElementById('description').value.trim();
+      const tone          = document.getElementById('tone').value;
+
+      if (!business_name) { showError('Please enter a business name.'); return; }
+      if (!description)   { showError('Please enter a topic or description.'); return; }
+
+      hideError();
+      setLoading(true);
+
+      try {
+        const res = await fetch('/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ business_name, post_type, description, tone }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) { showError(data.error || 'Something went wrong.'); return; }
+
+        rawPlatforms = data.platforms;
+        renderResults(data.platforms);
+        saveToHistory(data.meta, data.platforms);
+        loadHistory();
+        document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } catch (err) {
+        showError('Network error. Make sure the server is running.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // ── Rendering ─────────────────────────────────────────────────────────────
+    function renderResults(platforms) {
+      document.getElementById('results-section').classList.remove('hidden');
+
+      // Facebook & LINE — plain pre-wrap text
+      ['facebook', 'line'].forEach(p => {
+        const el = document.getElementById('content-' + p);
+        if (platforms[p]) {
+          el.classList.remove('italic', 'text-gray-500');
+          el.textContent = platforms[p];
+        } else {
+          el.classList.add('italic', 'text-gray-500');
+          el.textContent = 'Could not generate content for this platform. Please try again.';
+        }
+      });
+
+      // Instagram — split caption + hashtags
+      renderInstagram(platforms.instagram || '');
+
+      // Twitter — plain text + char count badge
+      const twEl = document.getElementById('content-twitter');
+      if (platforms.twitter) {
+        twEl.classList.remove('italic', 'text-gray-500');
+        twEl.textContent = platforms.twitter;
+        renderTwitterCharCount(platforms.twitter);
+      } else {
+        twEl.classList.add('italic', 'text-gray-500');
+        twEl.textContent = 'Could not generate content for this platform. Please try again.';
+        document.getElementById('twitter-char-badge').classList.add('hidden');
+      }
+    }
+
+    function renderInstagram(text) {
+      const el = document.getElementById('content-instagram');
+      if (!text) {
+        el.classList.add('italic', 'text-gray-500');
+        el.innerHTML = 'Could not generate content for this platform. Please try again.';
+        return;
+      }
+      el.classList.remove('italic', 'text-gray-500');
+
+      const lines = text.split('\n');
+      const hashLineIdx = lines.findIndex(l => l.trim().startsWith('#'));
+
+      if (hashLineIdx > 0) {
+        const caption  = lines.slice(0, hashLineIdx).join('\n').trim();
+        const hashtags = lines.slice(hashLineIdx).join('\n').trim();
+        const hashCount = (hashtags.match(/#\S+/g) || []).length;
+        el.innerHTML =
+          `<div class="post-content">${escapeHtml(caption)}</div>` +
+          `<div class="ig-hashtags">${escapeHtml(hashtags)}</div>` +
+          `<div class="text-xs text-gray-600 mt-1">${hashCount} hashtags</div>`;
+      } else {
+        el.innerHTML = `<div class="post-content">${escapeHtml(text)}</div>`;
+      }
+    }
+
+    function renderTwitterCharCount(text) {
+      const badge = document.getElementById('twitter-char-badge');
+      const len = text.length;
+      badge.textContent = `${len} / 280 chars`;
+      badge.classList.remove('hidden', 'text-red-400', 'text-gray-500');
+      badge.classList.add(len > 280 ? 'text-red-400' : 'text-gray-500');
+    }
+
+    // ── Copy ──────────────────────────────────────────────────────────────────
+    function copyContent(platform) {
+      const text = rawPlatforms[platform];
+      if (!text) return;
+
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copy-' + platform);
+        btn.textContent = '✓ Copied!';
+        btn.classList.add('copy-btn-copied');
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copy-btn-copied');
+        }, 2000);
+      }).catch(() => {
+        // Fallback for non-secure contexts
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      });
+    }
+
+    // ── History ───────────────────────────────────────────────────────────────
+    function safeStorage() {
+      try { return window.localStorage; } catch(e) { return null; }
+    }
+
+    function saveToHistory(meta, platforms) {
+      const ls = safeStorage();
+      if (!ls) return;
+      let history = [];
+      try { history = JSON.parse(ls.getItem(STORAGE_KEY) || '[]'); } catch(e) {}
+      history.unshift({ id: Date.now().toString(), timestamp: new Date().toISOString(), meta, platforms });
+      history = history.slice(0, 10);
+      ls.setItem(STORAGE_KEY, JSON.stringify(history));
+    }
+
+    function loadHistory() {
+      const ls = safeStorage();
+      if (!ls) return;
+      let history = [];
+      try { history = JSON.parse(ls.getItem(STORAGE_KEY) || '[]'); } catch(e) {}
+
+      const section = document.getElementById('history-section');
+      const list    = document.getElementById('history-list');
+
+      if (history.length === 0) { section.classList.add('hidden'); return; }
+      section.classList.remove('hidden');
+      list.innerHTML = history.map(renderHistoryItem).join('');
+    }
+
+    function renderHistoryItem(entry) {
+      const d = new Date(entry.timestamp);
+      const timeStr = d.toLocaleDateString('en-GB', { day:'2-digit', month:'short' }) +
+                      ' ' + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+
+      const toneColors = {
+        professional: 'bg-blue-900 text-blue-300',
+        fun:          'bg-yellow-900 text-yellow-300',
+        urgent:       'bg-red-900 text-red-300',
+        festive:      'bg-pink-900 text-pink-300',
+      };
+      const typeColors = {
+        promotion: 'bg-violet-900 text-violet-300',
+        tip:       'bg-emerald-900 text-emerald-300',
+        story:     'bg-sky-900 text-sky-300',
+        holiday:   'bg-orange-900 text-orange-300',
+      };
+
+      const toneCls = toneColors[entry.meta.tone] || 'bg-gray-800 text-gray-300';
+      const typeCls = typeColors[entry.meta.post_type] || 'bg-gray-800 text-gray-300';
+
+      return `
+        <div class="bg-gray-900 border border-gray-800 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="font-medium text-gray-200 truncate">${escapeHtml(entry.meta.business_name)}</span>
+              <span class="badge ${typeCls}">${escapeHtml(entry.meta.post_type)}</span>
+              <span class="badge ${toneCls}">${escapeHtml(entry.meta.tone)}</span>
+              <span class="text-xs text-gray-600 ml-auto">${timeStr}</span>
+            </div>
+            <p class="text-sm text-gray-500 truncate">${escapeHtml(entry.meta.description)}</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="reloadFromHistory('${escapeHtml(entry.id)}')"
+              class="text-xs bg-gray-800 hover:bg-violet-900 text-gray-300 hover:text-violet-300 px-3 py-1.5 rounded-lg transition-colors font-medium">
+              Reload
+            </button>
+            <button onclick="deleteHistoryItem('${escapeHtml(entry.id)}')"
+              class="text-xs bg-gray-800 hover:bg-red-950 text-gray-500 hover:text-red-400 px-3 py-1.5 rounded-lg transition-colors">
+              Remove
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function reloadFromHistory(id) {
+      const ls = safeStorage();
+      if (!ls) return;
+      let history = [];
+      try { history = JSON.parse(ls.getItem(STORAGE_KEY) || '[]'); } catch(e) {}
+      const entry = history.find(h => h.id === id);
+      if (!entry) return;
+
+      rawPlatforms = entry.platforms;
+      renderResults(entry.platforms);
+      document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function deleteHistoryItem(id) {
+      const ls = safeStorage();
+      if (!ls) return;
+      let history = [];
+      try { history = JSON.parse(ls.getItem(STORAGE_KEY) || '[]'); } catch(e) {}
+      history = history.filter(h => h.id !== id);
+      ls.setItem(STORAGE_KEY, JSON.stringify(history));
+      loadHistory();
+    }
+
+    function clearHistory() {
+      const ls = safeStorage();
+      if (!ls) return;
+      ls.removeItem(STORAGE_KEY);
+      loadHistory();
+    }
+
+    // ── UI helpers ────────────────────────────────────────────────────────────
+    function showError(msg) {
+      const el = document.getElementById('error-banner');
+      el.textContent = '⚠ ' + msg;
+      el.classList.remove('hidden');
+    }
+
+    function hideError() {
+      document.getElementById('error-banner').classList.add('hidden');
+    }
+
+    function setLoading(isLoading) {
+      const btn     = document.getElementById('generate-btn');
+      const icon    = document.getElementById('btn-icon');
+      const text    = document.getElementById('btn-text');
+      btn.disabled  = isLoading;
+      icon.innerHTML = isLoading ? '<span class="spinner"></span>' : '✨';
+      text.textContent = isLoading ? 'Generating…' : 'Generate Posts';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ── Allow Enter key in description to NOT submit ──────────────────────────
+    document.getElementById('description').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.stopPropagation();
+      }
+    });
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+    loadHistory();
+  </script>
+</body>
+</html>
